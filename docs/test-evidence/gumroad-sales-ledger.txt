@@ -1,0 +1,36 @@
+saved /workspace/forge/products/n8n/screenshots/wf2-exec-logged.png
+saved /workspace/forge/products/n8n/screenshots/wf2-exec-duplicate.png
+saved /workspace/forge/products/n8n/screenshots/wf2-exec-rejected.png
+[{'url': 'http://localhost:5678/workflow/37Q4f4XMFmxjOsYp/executions/167', 'out': '/workspace/forge/products/n8n/screenshots/wf2-exec-logged.png'}, {'url': 'http://localhost:5678/workflow/37Q4f4XMFmxjOsYp/executions/168', 'out': '/workspace/forge/products/n8n/screenshots/wf2-exec-duplicate.png'}, {'url': 'http://localhost:5678/workflow/37Q4f4XMFmxjOsYp/executions/172', 'out': '/workspace/forge/products/n8n/screenshots/wf2-exec-rejected.png'}]
+{'tg': 'rzUqxRYcB7cMvzJM', 'n8n': 'YjdVLUNl0l9xik66', 'gs': '7lCKbfuqox3stOGI', 'smtp': 'dreSiRlHNlOF3JTj'}
+--- T1 valid signed sale
+200 rows 1 alerts 1
+--- T2 same ping redelivered (fresh signature)
+rows 1 alerts 1
+--- T3 refund of that sale
+rows 2 alerts 2
+--- T4 refund arrives BEFORE its sale (out of order)
+rows 4 alerts 4
+--- T5 tampered body with a valid-looking signature
+rows added 0 alerts added 0
+--- T6 no signature header
+rows added 0 alerts added 0
+--- T7 stale timestamp (10 min old)
+rows added 0 alerts added 0
+--- T8 wrong secret
+rows added 0 alerts added 0
+--- T9 unsupported resource (dispute)
+rows added 0 alerts added 0
+--- T10 formula injection + HTML in product name
+{'last_row': ['SALE-4004:sale', 'sale', 'SALE-4004', '2026-11-29T01:23:45Z', '2026-11-28T17:38:51.232Z', '\'=HYPERLINK("http://evil","x")<b>', "'+cmd@evil.example", 'Kazakhstan', '2', '34', '5', '29', 'yes'], 'last_alert': '🧪 TEST ping: 💰 <b>New Gumroad sale</b>\nProduct: \'=HYPERLINK("http://evil","x")&lt;b&gt;\nAmount: $34.00 (net after Gumroad fee: $29.00)\nQuantity: 2\nCountry: Kazakhstan\nBuyer: \'+***@evil.example\nSale ID: SALE-4004'}
+--- executions:
+[('177', 'success'), ('176', 'success'), ('175', 'success'), ('174', 'success'), ('173', 'success'), ('172', 'success'), ('171', 'success'), ('170', 'success'), ('169', 'success'), ('168', 'success'), ('167', 'success')]
+--- T11 sheet write fails (append node points to a missing spreadsheet)
+['⚠️ <b>Gumroad ping NOT logged to the sheet.</b> Add it by hand:\n\n💰 <b>New Gumroad sale</b>\nProduct: Cross-Border Trade Cost &amp; Profit Calculator\nAmount: $17.00 (net after Gumroad fee: $14.40)\nCountry: Kazakhstan\nBuyer: bu***@example.com\nSale ID: SALE-5005']
+FINAL SHEET (before T11)
+['ping_key', 'event', 'sale_id', 'sale_time', 'logged_at', 'product', 'buyer_email', 'country', 'quantity', 'gross_usd', 'gumroad_fee_usd', 'net_usd', 'test']
+['SALE-1001:sale', 'sale', 'SALE-1001', '2026-11-29T01:23:45Z', '2026-11-28T17:38:25.875Z', 'Cross-Border Trade Cost & Profit Calculator', 'buyer@example.com', 'Kazakhstan', '1', '17', '2.6', '14.4', 'no']
+['SALE-1001:refund', 'refund', 'SALE-1001', '2026-11-29T01:23:45Z', '2026-11-28T17:38:30.951Z', 'Cross-Border Trade Cost & Profit Calculator', 'buyer@example.com', 'Kazakhstan', '1', '-17', '', '-17', 'no']
+['SALE-2002:refund', 'refund', 'SALE-2002', '2026-11-29T01:23:45Z', '2026-11-28T17:38:33.493Z', 'Cross-Border Trade Cost & Profit Calculator', 'buyer@example.com', 'Kazakhstan', '1', '-9', '', '-9', 'no']
+['SALE-2002:sale', 'sale', 'SALE-2002', '2026-11-29T01:23:45Z', '2026-11-28T17:38:36.030Z', 'Cross-Border Trade Cost & Profit Calculator', 'buyer@example.com', 'Kazakhstan', '1', '9', '1.4', '7.6', 'no']
+['SALE-4004:sale', 'sale', 'SALE-4004', '2026-11-29T01:23:45Z', '2026-11-28T17:38:51.232Z', '\'=HYPERLINK("http://evil","x")<b>', "'+cmd@evil.example", 'Kazakhstan', '2', '34', '5', '29', 'yes']

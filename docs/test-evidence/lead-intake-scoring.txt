@@ -1,0 +1,48 @@
+saved /workspace/forge/products/n8n/screenshots/wf3-exec-hot-lead.png
+saved /workspace/forge/products/n8n/screenshots/wf3-exec-needs-review.png
+[{'url': 'http://localhost:5678/workflow/Hcp3IPHqJpwffGgC/executions/158', 'out': '/workspace/forge/products/n8n/screenshots/wf3-exec-hot-lead.png'}, {'url': 'http://localhost:5678/workflow/Hcp3IPHqJpwffGgC/executions/162', 'out': '/workspace/forge/products/n8n/screenshots/wf3-exec-needs-review.png'}]
+T1 hot new lead (200, '{"status":"received","tier":"hot","score":100}')
+ rows 1 mails 1
+T2 repeat of same email (200, '{"status":"updated","tier":"hot","score":100}')
+ rows 1 mails 1 ['100', 'hot', '2', '2026-11-28T17:37:00.227Z', '2026-11-28T17:37:03.489Z']
+T3a cold lead (200, '{"status":"received","tier":"cold","score":0}')
+ tier ['0', 'cold']
+T3b same person returns with details (cold -> hot) (200, '{"status":"updated","tier":"hot","score":70}')
+ row ['70', 'hot', '2', '2026-11-28T17:37:06.620Z', '2026-11-28T17:37:09.740Z'] new mails 1
+T4 invalid email + honeypot (422, '{"status":"needs_review","reasons":["invalid email format","honeypot field filled (likely spam)"]}')
+T5 missing name (422, '{"status":"needs_review","reasons":["missing name"]}')
+T6 formula injection in message/company (200, '{"status":"received","tier":"hot","score":75}')
+T7 form-encoded submission (200, '{"status":"received","tier":"hot","score":90}')
+LEADS
+['email', 'name', 'company', 'phone', 'message', 'source', 'score', 'tier', 'submissions', 'first_seen', 'last_seen']
+['aigerim@acme-trading.example', 'Aigerim S.', 'Acme Trading', "'+7 700 000 0000", 'Following up on my earlier message, any news on the quote? Thank you very much.', 'landing-page', '100', 'hot', '2', '2026-11-28T17:37:00.227Z', '2026-11-28T17:37:03.489Z']
+['bob@gmail.com', 'Bob', 'Bob Ltd', "'+1 555 1234", 'Please send a quote for 200 units, we have budget this month and want to start soon.', 'website', '70', 'hot', '2', '2026-11-28T17:37:06.620Z', '2026-11-28T17:37:09.740Z']
+['x@evil-corp.example', "'=cmd|calc", "'@SUM(1+1)", '', '\'=HYPERLINK("http://evil","click") pricing', 'website', '75', 'hot', '1', '2026-11-28T17:37:19.177Z', '2026-11-28T17:37:19.177Z']
+['form@startup.example', 'Form User', 'Startup', '', 'Looking for a demo of the product, can you share pricing and a trial?', 'website', '90', 'hot', '1', '2026-11-28T17:37:22.435Z', '2026-11-28T17:37:22.435Z']
+NEEDS REVIEW
+['received_at', 'reasons', 'name', 'email', 'company', 'message']
+['2026-11-28T17:37:12.975Z', 'invalid email format; honeypot field filled (likely spam)', 'Spam', 'not-an-email', '', 'buy seo']
+['2026-11-28T17:37:16.070Z', 'missing name', '', 'noname@acme.example', '', '']
+MAILS
+Hot lead: Aigerim S. | owner@test.example
+Lead is now hot: Bob | owner@test.example
+Hot lead: =cmd|calc | owner@test.example
+Hot lead: Form User | owner@test.example
+T8 sheets failure path
+202 {"status":"accepted_for_manual_entry"}
+['Lead NOT saved to the sheet: rescue@bigco.example']
+Saving this lead to Google Sheets failed after 3 tries. Please add it by hand.
+
+Sheets error: The resource you are requesting could not be found
+
+Name: Rescue Me
+Email: rescue@bigco.example
+Company: BigCo
+Phone: +44 20 7946 0000
+Source: website
+Score: 100 (hot)
+Why: business email domain +30; company given +15; phone given +10; message of 50+ characters +15; intent words (pricing, demo) +30
+Submissions so far: 1
+
+Message: We want pricing and a demo of the full product this week please.
+

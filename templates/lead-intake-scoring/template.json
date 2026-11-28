@@ -1,0 +1,11 @@
+{
+  "title": "Validate, dedupe and score website leads into Google Sheets with email alerts",
+  "summary": "Cleans and validates form submissions, scores them with editable rules, dedupes by email, alerts on new hot leads, and e-mails the full lead if the sheet write fails.",
+  "trigger": "Webhook (JSON or form)",
+  "services": ["Google Sheets", "SMTP e-mail"],
+  "tested": {
+    "real": ["n8n 2.49.8 engine", "production webhook", "Respond to Webhook"],
+    "mocked": ["Google Sheets API v4 (local HTTPS mock)", "SMTP (local sink)"],
+    "cases": 8
+  }
+}

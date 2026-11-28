@@ -1,0 +1,11 @@
+{
+  "title": "Log Gumroad sales and refunds to Google Sheets with a Telegram alert",
+  "summary": "Verifies Gumroad's signed Ping, writes one sheet row per sale or refund (duplicate-safe, order-safe) and sends one Telegram alert per event.",
+  "trigger": "Webhook (Gumroad Ping)",
+  "services": ["Gumroad", "Google Sheets", "Telegram"],
+  "tested": {
+    "real": ["n8n 2.49.8 engine", "production webhook", "HMAC check"],
+    "mocked": ["Google Sheets API v4 (local HTTPS mock)", "Telegram (local mock server)"],
+    "cases": 11
+  }
+}

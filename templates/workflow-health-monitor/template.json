@@ -1,0 +1,11 @@
+{
+  "title": "Alert on failed n8n workflows, catch silent stalls, daily Telegram digest",
+  "summary": "Error Trigger sends an instant Telegram alert; a daily watchdog reads recent executions through the n8n API and labels each watched workflow OK, WARNING, FAILING or SILENT.",
+  "trigger": "Error Trigger + Schedule Trigger",
+  "services": ["Telegram", "n8n API"],
+  "tested": {
+    "real": ["n8n 2.49.8 engine", "n8n public API (local instance)", "Error Trigger", "Schedule branch"],
+    "mocked": ["Telegram (local mock server)"],
+    "cases": 5
+  }
+}

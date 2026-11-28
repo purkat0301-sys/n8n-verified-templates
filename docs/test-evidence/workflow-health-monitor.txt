@@ -1,0 +1,21 @@
+imported template as MPRBpLiWg7GR6QXb nodes 16
+error alerts sent: 3
+A success
+📋 <b>n8n daily health digest</b> (last 24 h)
+5 workflows checked: 1 OK, 1 warning, 1 failing, 2 silent
+
+🔴 <b>FAILING</b> FX fail &lt;b&gt;&amp; "broken": latest run failed (2026-11-28 17:35 UTC); 2 failed of 2 runs in 24 h; no successful run found
+🔴 <b>SILENT</b> FX silent (never ran): no executions found at all (never ran, executions pruned or not saved, or wrong workflow ID)
+🔴 <b>SILENT</b> FX wrong id: no executions found at all (never ran, executions pruned or not saved, or wrong workflow ID)
+🟠 <b>WARNING</b> FX flaky (1 failure, latest ok): 1 failed of 3 runs in 24 h, latest run succeeded
+✅ <b>OK</b> FX ok (healthy): 2 runs in 24 h, no failures; last success 2026-11-28 17:35 UTC (0 min ago)
+B muted -> messages sent: 0 success
+C 📋 <b>n8n daily health digest</b> (last 24 h)
+1 workflows checked: 1 OK, 0 warning, 0 failing, 0 silent
+
+✅ <b>OK</b> FX ok: 2 runs in 24 h, no failures; last success 2026-11-28 17:35 UTC (0 min ago)
+D 📋 <b>n8n daily health digest</b> (last 24 h)
+1 workflows checked: 0 OK, 0 warning, 0 failing, 1 silent
+
+🔴 <b>SILENT</b> FX ok with 0.001h window (3.6s): no run started in the last 0.001 h; last success 2026-11-28 17:35 UTC (0 min ago)
+E error []

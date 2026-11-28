@@ -1,0 +1,131 @@
+{
+  "schema": 1,
+  "templateCount": 3,
+  "n8nVersionsTested": [
+    "2.49.8"
+  ],
+  "templates": [
+    {
+      "slug": "gumroad-sales-ledger",
+      "title": "Log Gumroad sales and refunds to Google Sheets with a Telegram alert",
+      "summary": "Verifies Gumroad's signed Ping, writes one sheet row per sale or refund (duplicate-safe, order-safe) and sends one Telegram alert per event.",
+      "trigger": "Webhook (Gumroad Ping)",
+      "services": [
+        "Gumroad",
+        "Google Sheets",
+        "Telegram"
+      ],
+      "n8nVersionTested": "2.49.8",
+      "workingNodes": 13,
+      "stickyNotes": 5,
+      "credentialTypes": [
+        "googleSheetsOAuth2Api",
+        "telegramApi"
+      ],
+      "nodeTypes": [
+        "n8n-nodes-base.code",
+        "n8n-nodes-base.crypto",
+        "n8n-nodes-base.googleSheets",
+        "n8n-nodes-base.if",
+        "n8n-nodes-base.noOp",
+        "n8n-nodes-base.set",
+        "n8n-nodes-base.telegram",
+        "n8n-nodes-base.webhook"
+      ],
+      "tested": {
+        "real": [
+          "n8n 2.49.8 engine",
+          "production webhook",
+          "HMAC check"
+        ],
+        "mocked": [
+          "Google Sheets API v4 (local HTTPS mock)",
+          "Telegram (local mock server)"
+        ],
+        "cases": 11
+      },
+      "evidence": "docs/test-evidence/gumroad-sales-ledger.txt",
+      "workflowSha256": "fff050ef666a8e017ec83a74456032216df09982ba3d4d8a902ebdcd697eeece"
+    },
+    {
+      "slug": "lead-intake-scoring",
+      "title": "Validate, dedupe and score website leads into Google Sheets with email alerts",
+      "summary": "Cleans and validates form submissions, scores them with editable rules, dedupes by email, alerts on new hot leads, and e-mails the full lead if the sheet write fails.",
+      "trigger": "Webhook (JSON or form)",
+      "services": [
+        "Google Sheets",
+        "SMTP e-mail"
+      ],
+      "n8nVersionTested": "2.49.8",
+      "workingNodes": 17,
+      "stickyNotes": 6,
+      "credentialTypes": [
+        "googleSheetsOAuth2Api",
+        "smtp"
+      ],
+      "nodeTypes": [
+        "n8n-nodes-base.code",
+        "n8n-nodes-base.emailSend",
+        "n8n-nodes-base.googleSheets",
+        "n8n-nodes-base.if",
+        "n8n-nodes-base.respondToWebhook",
+        "n8n-nodes-base.set",
+        "n8n-nodes-base.webhook"
+      ],
+      "tested": {
+        "real": [
+          "n8n 2.49.8 engine",
+          "production webhook",
+          "Respond to Webhook"
+        ],
+        "mocked": [
+          "Google Sheets API v4 (local HTTPS mock)",
+          "SMTP (local sink)"
+        ],
+        "cases": 8
+      },
+      "evidence": "docs/test-evidence/lead-intake-scoring.txt",
+      "workflowSha256": "684ee6711d5306a4f2657e39c089e6879a7793d6e8efc6df0b5e899ff24c635d"
+    },
+    {
+      "slug": "workflow-health-monitor",
+      "title": "Alert on failed n8n workflows, catch silent stalls, daily Telegram digest",
+      "summary": "Error Trigger sends an instant Telegram alert; a daily watchdog reads recent executions through the n8n API and labels each watched workflow OK, WARNING, FAILING or SILENT.",
+      "trigger": "Error Trigger + Schedule Trigger",
+      "services": [
+        "Telegram",
+        "n8n API"
+      ],
+      "n8nVersionTested": "2.49.8",
+      "workingNodes": 11,
+      "stickyNotes": 5,
+      "credentialTypes": [
+        "n8nApi",
+        "telegramApi"
+      ],
+      "nodeTypes": [
+        "n8n-nodes-base.code",
+        "n8n-nodes-base.errorTrigger",
+        "n8n-nodes-base.if",
+        "n8n-nodes-base.n8n",
+        "n8n-nodes-base.scheduleTrigger",
+        "n8n-nodes-base.set",
+        "n8n-nodes-base.telegram"
+      ],
+      "tested": {
+        "real": [
+          "n8n 2.49.8 engine",
+          "n8n public API (local instance)",
+          "Error Trigger",
+          "Schedule branch"
+        ],
+        "mocked": [
+          "Telegram (local mock server)"
+        ],
+        "cases": 5
+      },
+      "evidence": "docs/test-evidence/workflow-health-monitor.txt",
+      "workflowSha256": "d903bf5292e9d6cb9238f834b0ebb38312467ec49b95872ff207c6ad54134d20"
+    }
+  ]
+}
