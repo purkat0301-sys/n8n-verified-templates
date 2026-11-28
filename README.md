@@ -1,8 +1,38 @@
+> **Tired of n8n templates that fail on import, need nodes you do not have, or never say which n8n version they were built for? Start here.**
+> Every workflow in this repo is version-stamped, imported with n8n's own CLI, executed on a real n8n, and shipped with its test log.
+
+<div align="center">
+
 # n8n-verified-templates
 
-A small set of importable **n8n workflow templates** where every claim is checkable: each file records the n8n version it was tested on, ships with its test log, and a script fails the build if the template count, the manifest or the README disagree.
+**A small collection of n8n workflows where every claim is checkable.**
 
-Inspired by the large community n8n workflow collections on GitHub, whose usual problems are missing version info and counts that drift out of date. This repo is a clean-room project: all workflows, scripts and tests here are new work, and no files were copied from those collections.
+[![CI](https://github.com/purkat0301-sys/n8n-verified-templates/actions/workflows/ci.yml/badge.svg)](https://github.com/purkat0301-sys/n8n-verified-templates/actions/workflows/ci.yml)
+[![n8n import](https://github.com/purkat0301-sys/n8n-verified-templates/actions/workflows/n8n-import.yml/badge.svg)](https://github.com/purkat0301-sys/n8n-verified-templates/actions/workflows/n8n-import.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+[![n8n tested 2.49.8](https://img.shields.io/badge/n8n%20tested-2.49.8-EA4B71.svg)](templates.json)
+
+<img src="docs/img/gumroad-sales-ledger.png" alt="Gumroad sales ledger workflow diagram" width="900">
+
+<sub>Diagram rendered directly from <a href="templates/gumroad-sales-ledger/workflow.json">templates/gumroad-sales-ledger/workflow.json</a>.</sub>
+
+</div>
+
+---
+
+## Why
+
+Big template dumps are great for ideas, but in practice many files have no n8n version, use community nodes you do not have, or the advertised count does not match the files.
+This repo goes the other way: **few templates, each one proven**.
+
+## Features
+
+- 🏷️ **Version-stamped**: every workflow records the n8n version it was tested on
+- 📥 **Real import check**: `n8n import:workflow` on that version, in CI every week and on every template change
+- 🧪 **Real execution**: run on a local n8n; logs are in [`docs/test-evidence/`](docs/test-evidence/)
+- 🧱 **Core nodes only**: no community packages to install
+- 🔐 **Safe to import**: no credential IDs, no pinned data, no tokens, `active: false`
+- 📋 **Machine-readable manifest** ([`templates.json`](templates.json)) and a README table that CI keeps in sync with the folders
 
 ## Templates
 
@@ -15,43 +45,82 @@ Inspired by the large community n8n workflow collections on GitHub, whose usual 
 | [Alert on failed n8n workflows, catch silent stalls, daily Telegram digest](templates/workflow-health-monitor/) | Error Trigger + Schedule Trigger | Telegram, n8n API | 2.49.8 | 11 | 5 |
 <!-- templates-table:end -->
 
-Every row links to a folder with its own README (what it does, setup, limitations, overlap with existing templates). Machine-readable list: [`templates.json`](templates.json).
+<details>
+<summary>More workflow diagrams</summary>
 
-## Import
+<img src="docs/img/lead-intake-scoring.png" alt="Lead intake and scoring workflow" width="900">
 
-1. Open the template's `workflow.json` and copy the raw JSON, or download it.
-2. In n8n: **Workflows -> Import from file** (or paste the JSON onto the canvas).
-3. Create the credentials its sticky note asks for, edit the **Settings** node, then activate.
+<img src="docs/img/workflow-health-monitor.png" alt="Workflow health monitor" width="900">
 
-Templates ship with no credential IDs and `active: false`, so importing never starts anything.
+</details>
 
-## What "verified" means here (and what it doesn't)
+## Quick start
 
-- Imported with n8n's own CLI (`n8n import:workflow`) on the stamped version: `scripts/import_check.sh`.
-- Executed on a real local n8n of that version. The test logs are in [`docs/test-evidence/`](docs/test-evidence/).
-- Third-party services (Telegram, Google Sheets, SMTP) were replaced by **local mocks**. Nothing has been tested against live Google or Telegram accounts, and nothing was tested on n8n Cloud.
-- Static checks in `scripts/validate.py`: no credential IDs, no pinned data, no token-like strings, no real e-mail addresses, core nodes only, sticky-note rules, a tested version on every workflow, manifest and README counts match the folders.
-- It is not a security audit. Read a workflow before you run it with your credentials.
+1. Open a template folder and download its `workflow.json`.
+2. In n8n: **Workflows → Import from file**.
+3. Create the credentials named in the sticky note, edit the **Settings** node, then activate.
 
-## Checks
+## How it works
 
-```bash
-python scripts/validate.py          # static checks, stdlib only
-python scripts/build_manifest.py    # rebuild templates.json + README table after changing a template
-python -m pytest                    # tests for the validator and manifest
-./scripts/import_check.sh           # real import into a throw-away n8n (needs Node + npx, or N8N_BIN=...)
+```mermaid
+flowchart LR
+    A[templates/&lt;slug&gt;/workflow.json] --> B[validate.py<br/>static rules]
+    B --> C[build_manifest.py<br/>templates.json + README table]
+    A --> D[import_check.sh<br/>n8n import:workflow]
+    A --> E[local n8n run<br/>with service mocks]
+    E --> F[docs/test-evidence/*.txt]
+    B & C & D --> G[GitHub Actions]
 ```
 
-CI (GitHub Actions) runs the first three on every push and pull request; the n8n import job runs weekly and on demand.
+**What "verified" means here, and what it does not:**
 
-## Adding a template
+- ✅ Imported with n8n's CLI on the stamped version, and executed on a real local n8n of that version.
+- ✅ Static checks: no credential IDs, no pinned data, no token-like strings, no real e-mail addresses, core nodes only, sticky-note rules, counts match.
+- ⚠️ Third-party services (Telegram, Google Sheets, SMTP) were replaced by **local mocks**. Nothing was tested against live accounts or n8n Cloud.
+- ⚠️ It is not a security audit. Read a workflow before you run it with your credentials.
 
-See [CONTRIBUTING.md](CONTRIBUTING.md). Short version: a folder under `templates/` with `workflow.json`, `template.json`, `README.md` and a test log, then `python scripts/build_manifest.py`.
+## Compared with large template collections
 
-## Related
+Inspired by community collections such as [Zie619/n8n-workflows](https://github.com/Zie619/n8n-workflows) (MIT) and the issues raised there about missing n8n versions ([#189](https://github.com/Zie619/n8n-workflows/issues/189)) and template counts that do not match the files ([#154](https://github.com/Zie619/n8n-workflows/issues/154)). All workflows, scripts and tests here are new work; no files were copied.
 
-Free and paid products from the same author: Gumroad https://purkat.gumroad.com (invoice, bank-statement and trade-cost tools).
+| | n8n-verified-templates | Large community collections |
+|---|---|---|
+| Number of workflows | 3 (growing weekly) | thousands |
+| n8n version per workflow | ✅ stamped and tested | often missing (#189) |
+| Import tested in CI | ✅ weekly + on change | see project |
+| Execution evidence | ✅ test logs | see project |
+| Count / manifest consistency | ✅ enforced by CI | reported drift (#154) |
+| Best for | production starting points | browsing ideas |
+
+## Checks for contributors
+
+```bash
+python scripts/validate.py && python scripts/build_manifest.py --check && python -m pytest
+```
+
+`./scripts/import_check.sh` runs the real import in a throw-away n8n (needs Node and npx).
+
+## FAQ
+
+**Does it work on n8n Cloud?** Probably, since only core nodes are used, but it was only tested on self-hosted n8n.
+
+**Can I use these commercially?** Yes, MIT license.
+
+**I need a different version of n8n.** Open an issue with the version; the import check can be run against it.
+
+## Roadmap
+
+See [ROADMAP.md](ROADMAP.md): accounts-payable three-way match, invoice-to-Sheets approval flow, and a version compatibility table.
+
+## Related tools
+
+- [invoice-pdf-extractor](https://github.com/purkat0301-sys/invoice-pdf-extractor) and [recon-kit](https://github.com/purkat0301-sys/recon-kit): local invoice extraction and bank reconciliation that pair well with these workflows.
+- Spreadsheet workbooks by the same author on [Gumroad](https://purkat.gumroad.com).
+
+## Contributing
+
+See [CONTRIBUTING.md](CONTRIBUTING.md): a folder under `templates/` with `workflow.json`, `template.json`, `README.md` and a test log, then `python scripts/build_manifest.py`.
 
 ## License
 
-MIT. See [LICENSE](LICENSE). n8n is a trademark of its owner; this project is not affiliated with n8n GmbH.
+[MIT](LICENSE). n8n is a trademark of its owner; this project is not affiliated with n8n GmbH.
