@@ -18,6 +18,7 @@ Gumroad Settings -> Advanced: Ping URL = the production webhook URL, turn on pin
 
 ## Limitations
 - The signing secret has to be pasted into the Settings node (n8n cannot read a credential inside a Code or Crypto node). **Do not share the workflow after pasting it.**
+- **Rotating the signing secret**: Gumroad applies a new secret immediately, so paste it into **Settings** right after rotating. This workflow answers every ping with 200 as soon as it arrives, so Gumroad does not retry a ping that failed the signature check here; sales that arrive while the two secrets differ are not logged. Add them by hand from your Gumroad dashboard. (Gumroad's docs also note that a 4xx response is not retried: https://gumroad.com/ping, read 2026-11-29.)
 - Only `sale` and `refund` pings are logged; disputes and others are ignored.
 - Refund rows record the refunded amount; Gumroad fee handling on refunds is not modelled.
 - Amounts are USD cents per Gumroad's docs; no currency column.
