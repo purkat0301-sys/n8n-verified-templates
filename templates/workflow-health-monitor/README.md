@@ -3,6 +3,7 @@
 Alerts on failed n8n workflows, catches workflows that silently stopped running, and sends a daily Telegram digest.
 
 Tested on **n8n 2.49.8** (self-hosted, npm). 16 nodes (11 working + 5 sticky notes).
+<!-- imports-on:start -->Known to import on: n8n 2.49.8 (2026-11-30), n8n 2.48.8 (2026-11-30), with the n8n CLI (`import:workflow`); execution was tested only on the version above.<!-- imports-on:end -->
 
 ## What it does
 1. **Instant failure alert**: Error Trigger -> Telegram message with workflow, failed node, error and execution link.

@@ -13,7 +13,8 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from lib import MANIFEST, ROOT, build_manifest, readme_table  # noqa: E402
+from lib import (IMPORTS_END, IMPORTS_START, MANIFEST, ROOT, build_manifest, imports_line,  # noqa: E402
+                 load_import_matrix, readme_table, template_dirs)
 
 START = "<!-- templates-table:start -->"
 END = "<!-- templates-table:end -->"
@@ -26,8 +27,25 @@ def render_readme(readme: str, manifest: dict) -> str:
     raise SystemExit("README.md is missing the templates-table markers")
 
 
+def render_template_readme(text: str, line: str, slug: str) -> str:
+    if IMPORTS_START in text and IMPORTS_END in text:
+        return re.sub(re.escape(IMPORTS_START) + r".*?" + re.escape(IMPORTS_END), lambda _m: line, text, flags=re.S)
+    raise SystemExit(f"templates/{slug}/README.md is missing the imports-on markers")
+
+
+def template_readmes() -> dict[Path, str]:
+    """{path: wanted text} for every template README."""
+    matrix = load_import_matrix(ROOT)
+    out = {}
+    for d in template_dirs(ROOT):
+        p = d / "README.md"
+        out[p] = render_template_readme(p.read_text(encoding="utf-8"), imports_line(matrix, d.name), d.name)
+    return out
+
+
 def main(argv: list[str]) -> int:
     manifest = build_manifest()
+    readmes = template_readmes()
     manifest_text = json.dumps(manifest, indent=2, ensure_ascii=False) + "\n"
     readme_path = ROOT / "README.md"
     new_readme = render_readme(readme_path.read_text(encoding="utf-8"), manifest)
@@ -37,6 +55,9 @@ def main(argv: list[str]) -> int:
             problems.append(f"{MANIFEST} is out of date")
         if readme_path.read_text(encoding="utf-8") != new_readme:
             problems.append("README.md table is out of date")
+        for p, text in readmes.items():
+            if p.read_text(encoding="utf-8") != text:
+                problems.append(f"{p.relative_to(ROOT)}: 'Known to import on' line is out of date")
         for p in problems:
             print("FAIL:", p)
         if problems:
@@ -46,6 +67,8 @@ def main(argv: list[str]) -> int:
         return 0
     (ROOT / MANIFEST).write_text(manifest_text, encoding="utf-8")
     readme_path.write_text(new_readme, encoding="utf-8")
+    for p, text in readmes.items():
+        p.write_text(text, encoding="utf-8")
     print(f"wrote {MANIFEST} and README table ({manifest['templateCount']} templates)")
     return 0
 

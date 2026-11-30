@@ -28,7 +28,7 @@ This repo goes the other way: **few templates, each one proven**.
 ## Features
 
 - 🏷️ **Version-stamped**: every workflow records the n8n version it was tested on
-- 📥 **Real import check**: `n8n import:workflow` on that version, in CI every week and on every template change
+- 📥 **Real import check on two n8n versions**: `n8n import:workflow` on the tested version and one older minor (the *Imports on* column), in CI every week and on every template change
 - 🧪 **Real execution**: run on a local n8n; logs are in [`docs/test-evidence/`](docs/test-evidence/)
 - 🧱 **Core nodes only**: no community packages to install
 - 🔐 **Safe to import**: no credential IDs, no pinned data, no tokens, `active: false`
@@ -38,11 +38,11 @@ This repo goes the other way: **few templates, each one proven**.
 
 <!-- templates-table:start -->
 <!-- template-count: 3 -->
-| Template | Trigger | Needs | n8n tested | Working nodes | Test cases |
-|---|---|---|---|---|---|
-| [Log Gumroad sales and refunds to Google Sheets with a Telegram alert](templates/gumroad-sales-ledger/) | Webhook (Gumroad Ping) | Gumroad, Google Sheets, Telegram | 2.49.8 | 13 | 11 |
-| [Validate, dedupe and score website leads into Google Sheets with email alerts](templates/lead-intake-scoring/) | Webhook (JSON or form) | Google Sheets, SMTP e-mail | 2.49.8 | 17 | 8 |
-| [Alert on failed n8n workflows, catch silent stalls, daily Telegram digest](templates/workflow-health-monitor/) | Error Trigger + Schedule Trigger | Telegram, n8n API | 2.49.8 | 11 | 5 |
+| Template | Trigger | Needs | n8n tested | Imports on | Working nodes | Test cases |
+|---|---|---|---|---|---|---|
+| [Log Gumroad sales and refunds to Google Sheets with a Telegram alert](templates/gumroad-sales-ledger/) | Webhook (Gumroad Ping) | Gumroad, Google Sheets, Telegram | 2.49.8 | 2.49.8, 2.48.8 | 13 | 11 |
+| [Validate, dedupe and score website leads into Google Sheets with email alerts](templates/lead-intake-scoring/) | Webhook (JSON or form) | Google Sheets, SMTP e-mail | 2.49.8 | 2.49.8, 2.48.8 | 17 | 8 |
+| [Alert on failed n8n workflows, catch silent stalls, daily Telegram digest](templates/workflow-health-monitor/) | Error Trigger + Schedule Trigger | Telegram, n8n API | 2.49.8 | 2.49.8, 2.48.8 | 11 | 5 |
 <!-- templates-table:end -->
 
 <details>
@@ -98,7 +98,7 @@ Inspired by community collections such as [Zie619/n8n-workflows](https://github.
 python scripts/validate.py && python scripts/build_manifest.py --check && python -m pytest
 ```
 
-`./scripts/import_check.sh` runs the real import in a throw-away n8n (needs Node and npx).
+`python scripts/import_matrix.py --version 2.48.8 --check` imports every template with that n8n version in throw-away user folders and compares the result with [`docs/test-evidence/import-matrix.json`](docs/test-evidence/import-matrix.json) (needs Node and npx; `--record` updates the file). Importing proves n8n accepts the file; it does not run the workflow. `./scripts/import_check.sh` still runs a quick import on the tested version.
 
 ## FAQ
 
@@ -106,11 +106,11 @@ python scripts/validate.py && python scripts/build_manifest.py --check && python
 
 **Can I use these commercially?** Yes, MIT license.
 
-**I need a different version of n8n.** Open an issue with the version; the import check can be run against it.
+**I need a different version of n8n.** Open an issue with the version; it can be added to the import matrix. Today: 2.49.8 and 2.48.8.
 
 ## Roadmap
 
-See [ROADMAP.md](ROADMAP.md): accounts-payable three-way match, invoice-to-Sheets approval flow, and a version compatibility table.
+See [ROADMAP.md](ROADMAP.md): two new templates from real requests, a template scaffold, and credential setup notes.
 
 ## Related tools
 
