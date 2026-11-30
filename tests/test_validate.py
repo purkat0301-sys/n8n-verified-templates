@@ -142,3 +142,64 @@ def test_render_readme_is_idempotent():
     m = lib.build_manifest(ROOT)
     once = build_manifest.render_readme((ROOT / "README.md").read_text(), m)
     assert build_manifest.render_readme(once, m) == once
+
+
+# ---- import matrix ----------------------------------------------------------------------------
+
+import import_matrix  # noqa: E402
+
+
+class FakeRun:
+    """Stands in for subprocess.run: reports a version and fails the slugs in `bad`."""
+
+    def __init__(self, version, bad=()):
+        self.version, self.bad, self.calls = version, set(bad), []
+
+    def __call__(self, cmd, **kw):
+        self.calls.append((cmd, kw.get("env", {}).get("N8N_USER_FOLDER")))
+        if cmd[-1] == "--version":
+            return subprocess.CompletedProcess(cmd, 0, stdout=f"{self.version}\n", stderr="")
+        slug = Path(cmd[-1].split("=", 1)[1]).parent.name
+        if slug in self.bad:
+            return subprocess.CompletedProcess(cmd, 1, stdout="", stderr="File does not seem to contain valid workflows.")
+        return subprocess.CompletedProcess(cmd, 0, stdout="Successfully imported 1 workflow.", stderr="")
+
+
+def test_import_matrix_runs_each_template_in_its_own_user_folder(monkeypatch):
+    monkeypatch.setenv("N8N_BIN", "n8n")
+    fake = FakeRun("2.48.8", bad={"lead-intake-scoring"})
+    got = import_matrix.run_version("2.48.8", ROOT, runner=fake)
+    assert got == {"gumroad-sales-ledger": "imported", "lead-intake-scoring": "failed", "workflow-health-monitor": "imported"}
+    folders = [f for _, f in fake.calls if f]
+    assert len(folders) == 3 and len(set(folders)) == 3
+
+
+def test_import_matrix_refuses_a_different_cli_version(monkeypatch):
+    monkeypatch.setenv("N8N_BIN", "n8n")
+    with pytest.raises(SystemExit, match="reports '2.49.8'"):
+        import_matrix.run_version("2.48.8", ROOT, runner=FakeRun("2.49.8"))
+
+
+def test_imports_line_and_manifest_follow_the_matrix(repo):
+    m = lib.load_import_matrix(repo)
+    m["versions"]["2.48.8"]["results"]["gumroad-sales-ledger"] = "failed"
+    assert lib.imports_on(m, "gumroad-sales-ledger") == ["2.49.8"]
+    assert "not checked yet" in lib.imports_line({"versions": {}}, "x")
+    (repo / lib.IMPORT_MATRIX).write_text(json.dumps(m))
+    manifest = lib.build_manifest(repo)
+    entry = next(t for t in manifest["templates"] if t["slug"] == "gumroad-sales-ledger")
+    assert entry["importsOn"] == ["2.49.8"] and manifest["n8nImportMatrix"] == ["2.49.8", "2.48.8"]
+
+
+def test_shipped_template_readmes_state_the_recorded_versions():
+    m = lib.load_import_matrix(ROOT)
+    for d in lib.template_dirs(ROOT):
+        text = (d / "README.md").read_text(encoding="utf-8")
+        assert lib.imports_line(m, d.name) in text
+
+
+def test_ci_matrix_matches_recorded_versions():
+    wf = (ROOT / ".github" / "workflows" / "n8n-import.yml").read_text(encoding="utf-8")
+    line = next(ln for ln in wf.splitlines() if ln.strip().startswith("n8n: ["))
+    ci = json.loads(line.split(":", 1)[1])
+    assert ci == list(lib.load_import_matrix(ROOT)["versions"])

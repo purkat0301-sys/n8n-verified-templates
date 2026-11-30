@@ -5,7 +5,7 @@ A weekly update is the goal; each week ships something users can see. Plans can 
 ## Week 1 - foundation (v0.1.0)
 Publish the repo, three templates, validator, manifest, CI. Open "template requests" as GitHub issues.
 
-## Week 2 - tested-version matrix
+## Week 2 - tested-version matrix (shipped in 0.2.0, 2026-11-30)
 Run `import_check.sh` against two n8n versions (current and one older minor) in CI; record the result per template in `templates.json`. Add a "Known to import on" line to each template README.
 
 ## Week 3 - two new templates from real requests

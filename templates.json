@@ -4,6 +4,10 @@
   "n8nVersionsTested": [
     "2.49.8"
   ],
+  "n8nImportMatrix": [
+    "2.49.8",
+    "2.48.8"
+  ],
   "templates": [
     {
       "slug": "gumroad-sales-ledger",
@@ -16,6 +20,10 @@
         "Telegram"
       ],
       "n8nVersionTested": "2.49.8",
+      "importsOn": [
+        "2.49.8",
+        "2.48.8"
+      ],
       "workingNodes": 13,
       "stickyNotes": 5,
       "credentialTypes": [
@@ -57,6 +65,10 @@
         "SMTP e-mail"
       ],
       "n8nVersionTested": "2.49.8",
+      "importsOn": [
+        "2.49.8",
+        "2.48.8"
+      ],
       "workingNodes": 17,
       "stickyNotes": 6,
       "credentialTypes": [
@@ -97,6 +109,10 @@
         "n8n API"
       ],
       "n8nVersionTested": "2.49.8",
+      "importsOn": [
+        "2.49.8",
+        "2.48.8"
+      ],
       "workingNodes": 11,
       "stickyNotes": 5,
       "credentialTypes": [

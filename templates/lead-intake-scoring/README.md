@@ -3,6 +3,7 @@
 Validates, dedupes and scores website leads into Google Sheets, e-mails an alert for new hot leads, and has a rescue path so a failed save never loses a lead.
 
 Tested on **n8n 2.49.8** (self-hosted, npm). 23 nodes (17 working + 6 sticky notes). Headers: [`leads-sheet-headers.csv`](leads-sheet-headers.csv), [`needs-review-sheet-headers.csv`](needs-review-sheet-headers.csv). No AI model, no paid API.
+<!-- imports-on:start -->Known to import on: n8n 2.49.8 (2026-11-30), n8n 2.48.8 (2026-11-30), with the n8n CLI (`import:workflow`); execution was tested only on the version above.<!-- imports-on:end -->
 
 ## What it does
 Webhook (JSON or form) -> clean and validate (name, e-mail format, honeypot field `hp`) -> rule-based score 0-100 (business e-mail +30, company +15, phone +10, message of 50+ characters +15, intent words +30; thresholds, words and the free-mail list are editable in **Settings**):

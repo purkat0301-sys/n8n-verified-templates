@@ -3,6 +3,7 @@
 Logs Gumroad sales and refunds to Google Sheets and sends a Telegram alert. Signature-checked and duplicate-safe.
 
 Tested on **n8n 2.49.8** (self-hosted, npm). 18 nodes (13 working + 5 sticky notes). Sheet headers: [`sales-sheet-headers.csv`](sales-sheet-headers.csv).
+<!-- imports-on:start -->Known to import on: n8n 2.49.8 (2026-11-30), n8n 2.48.8 (2026-11-30), with the n8n CLI (`import:workflow`); execution was tested only on the version above.<!-- imports-on:end -->
 
 ## What it does
 Gumroad **Ping** (POST, form-encoded) -> verifies `X-Gumroad-Signature` (HMAC-SHA256 of `t + "." + raw body`, 5-minute replay window, per https://gumroad.com/ping , read 2026-11-29) -> one sheet row per ping, key `sale_id:resource_name`:
